@@ -2,8 +2,8 @@ import { Hono } from 'hono'
 import { and, eq, isNull, desc, inArray } from 'drizzle-orm'
 import { db, schema } from '../db/index.js'
 import { success, notFound } from '../utils/response.js'
-import { toSnakeCase, toSnakeCaseArray } from '../utils/transform.js'
-import { withLocale, type Locale } from '../utils/localized.js'
+import { toSnakeCase } from '../utils/transform.js'
+import { withLocale, pickLocale, type Locale } from '../utils/localized.js'
 
 const app = new Hono()
 
@@ -51,7 +51,7 @@ app.get('/', async (c) => {
     const localized = withLocale(t, ['title', 'synopsis'], locale)
     return {
       ...toSnakeCase(localized),
-      studio_name: studio ? (locale === 'ar' ? studio.nameAr : studio.nameEn) : '',
+      studio_name: studio ? pickLocale(studio, 'name', locale) : '',
     }
   })
 
@@ -82,7 +82,7 @@ app.get('/:id', async (c) => {
     ...toSnakeCase(localized),
     studio: {
       ...toSnakeCase(studio),
-      name: locale === 'ar' ? studio.nameAr : studio.nameEn,
+      name: pickLocale(studio, 'name', locale),
     },
     episodes: eps.map(e => toSnakeCase(withLocale(e, ['name'], locale))),
     reviews: revs.map(r => ({
